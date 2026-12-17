@@ -7,7 +7,9 @@ export function reservationSummary(rows){
   if(!offline&&row.release_reason==='full_refund')counts.refunded++;
   return {id:row.id,eventId:row.event_id,screens:row.screens,state:row.state,reason:row.release_reason,offline,
    montage:row.order_snapshot?.price?.montage||'none',expectedTotalCents:offline?null:row.expected_total_cents,
-   createdAt:row.created_at,stripePaymentIntentId:offline?null:row.stripe_payment_intent_id||null};
+   createdAt:row.created_at,updatedAt:row.updated_at||null,stripePaymentIntentId:offline?null:row.stripe_payment_intent_id||null,
+   stripeSessionId:offline?null:(/^cs_[A-Za-z0-9_]+$/.test(row.stripe_session_id||'')?row.stripe_session_id:null),
+   notificationState:offline?null:(['pending','sending','sent'].includes(row.notification_state)?row.notification_state:null)};
  });
  return {counts,reservations};
 }
@@ -28,4 +30,22 @@ export function stripeSummary(sessions,{environment,eventId=null}={}){
  }
  for(const entry of Object.values(byEvent))if(entry.unverified)entry.netCents=null;
  return {sessions:seen.size,paid,...stages,grossCents:unverifiedPayments?null:grossCents,refundedCents:unverifiedPayments?null:refundedCents,netCents:unverifiedPayments?null:grossCents-refundedCents,unverifiedPayments,byEvent};
+}
+
+// Stock actuel par événement, toutes dates de création confondues : aucune donnée client.
+export function stockSummary(rows,capacity,events){
+ const byEvent=events.map(event=>{
+  const entry={eventId:event.id,capacity,paid:0,held:0,pending:0,review:0,offline:0,available:capacity};
+  for(const row of rows){
+   if(row.event_id!==event.id||row.state==='released'||!Number.isInteger(row.screens)||row.screens<1)continue;
+   if(row.source==='offline')entry.offline+=row.screens;
+   else if(row.state==='paid')entry.paid+=row.screens;
+   else if(row.state==='pending')entry.pending+=row.screens;
+   else if(row.state==='review')entry.review+=row.screens;
+   else entry.held+=row.screens;
+  }
+  entry.available=Math.max(0,capacity-entry.paid-entry.held-entry.pending-entry.review-entry.offline);
+  return entry;
+ });
+ return {capacity,byEvent};
 }

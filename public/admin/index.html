@@ -3,37 +3,103 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Administration | Pixanova Events</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/admin/admin.css">
 </head><body>
-<header><a href="/"><img src="/assets/images/px-crop-sm.png" alt="Pixanova"></a><span>Pilotage Events</span><button id="logout" hidden>Se déconnecter</button></header>
-<main>
-<section id="login" class="login card" aria-labelledby="loginTitle"><span class="eyebrow">Accès privé</span><h1 id="loginTitle">Administration Events</h1><p>Vos visiteurs, leurs choix et vos réservations, au même endroit.</p>
-<form id="loginForm" method="post" action="/api/admin/auth"><label for="email">Courriel<input id="email" name="email" type="email" autocomplete="username" required></label><label for="password">Mot de passe<input id="password" name="password" type="password" autocomplete="current-password" required></label><button type="submit">Se connecter</button></form><p id="loginStatus" role="status" aria-live="polite"></p></section>
-<section id="dashboard" hidden aria-labelledby="dashboardTitle">
-<div class="heading"><div><span class="eyebrow">Vos résultats</span><h1 id="dashboardTitle">Que font vos visiteurs ?</h1><p id="account"></p></div><span class="badge" id="environment"></span></div>
-<div class="filters card"><label for="days">Période<select id="days"><option value="1">Dernières 24 heures</option><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option></select></label><label for="event">Page à analyser<select id="event"><option value="">Toutes les pages</option></select></label><button id="refresh">Actualiser</button><span id="updated"></span></div>
-<p id="reportStatus" role="status" aria-live="polite"></p>
-<nav class="tabs" role="tablist" aria-label="Sections du tableau de bord"><button id="tab-overview" role="tab" aria-controls="overview" aria-selected="true">En un coup d’œil</button><button id="tab-journey" role="tab" aria-controls="journey" aria-selected="false">Parcours et paniers</button><button id="tab-marketing" role="tab" aria-controls="marketing" aria-selected="false">Ce qui attire</button><button id="tab-reservations" role="tab" aria-controls="reservations" aria-selected="false">Réservations</button><button id="tab-settings" role="tab" aria-controls="settings" aria-selected="false">Mon compte</button></nav>
-<section id="overview" role="tabpanel" aria-labelledby="tab-overview">
- <article class="card takeaway"><span class="eyebrow">À retenir</span><h2 id="takeawayTitle">Vos premières mesures</h2><p id="takeawayText"></p><p id="sampleNote" class="sample-note"></p></article>
- <div id="metrics" class="metrics"></div>
- <div class="grid"><article class="card"><h2>Les visites augmentent-elles ?</h2><p>Pages vues chaque jour, après accord du visiteur.</p><div id="trend"></div></article><article class="card"><h2>Jusqu’où va-t-on dans la page ?</h2><p>Nombre de sessions ayant vu chaque section.</p><div id="reachChart"></div></article></div>
- <div class="grid"><article class="card"><h2>Quels écrans intéressent ?</h2><p>Choix observés dans les 50 derniers récapitulatifs suivis, pas des achats.</p><div id="packChart"></div></article><article class="card"><h2>Quelle création est choisie ?</h2><p>Dernier choix observé dans ces mêmes récapitulatifs.</p><div id="designChart"></div></article></div>
- <details class="card"><summary>Comment lire ces chiffres ?</summary><ul id="notes"></ul></details>
-</section>
-<section id="journey" role="tabpanel" aria-labelledby="tab-journey" hidden>
- <div id="funnel" class="grid"><article id="rentalJourney" class="card"><h2>De la sélection au paiement</h2><p>Sessions ayant atteint chaque étape sur les pages avec paiement. Ce sont des étapes observées, pas des commandes payées.</p><div id="rentalFunnel"></div></article><article id="quoteJourney" class="card"><h2>De la visite à la demande de devis</h2><p>Un courriel préparé ou ouvert n’est pas forcément envoyé.</p><div id="quoteFunnel"></div></article></div>
- <article class="card"><h2>Et côté paiements réels ?</h2><p>Source Stripe, séparée des clics mesurés. Les visites sans consentement ne sont pas dans le tunnel ci-dessus.</p><div id="paymentChart"></div><details><summary>Voir le détail des paiements</summary><div id="payments"></div></details></article>
- <article class="card"><h2>Quels choix retrouve-t-on dans les paniers ?</h2><p>Dernier état de chaque parcours suivi. Fermer un récapitulatif ne signifie pas annuler une réservation.</p><div id="carts"></div><details><summary>Détail des interactions mesurées</summary><div id="funnelDetails"></div></details></article>
-</section>
-<section id="marketing" role="tabpanel" aria-labelledby="tab-marketing" hidden>
- <div class="grid"><article class="card"><h2>Sur quelles pages vient-on ?</h2><div id="pagesChart"></div><details><summary>Voir les chiffres par page</summary><div id="pages"></div></details></article><article class="card"><h2>D’où viennent les visites ?</h2><p>Provenance des pages vues mesurées. Pas d’attribution automatique des ventes.</p><div id="sourceChart"></div></article></div>
- <article class="card"><h2>Quels boutons font réagir ?</h2><p>Clics sur les boutons de devis et de réservation, regroupés par section.</p><div id="clickChart"></div><p id="interactionNote" class="chart-caption"></p></article>
- <article id="clarityCard" class="card" hidden><h2>Voir les clics directement sur la page</h2><p>Clarity est un outil séparé : les cartes de chaleur montrent les zones cliquées; les relectures montrent une navigation. Il ne compte pas les paiements.</p><div id="clarityActions" class="tool-actions"></div><p class="chart-caption">Utilise le compte Microsoft qui a créé le projet. Seules les visites des pages publiques ayant accepté les statistiques peuvent y apparaître; l’admin n’est jamais enregistré. L’affichage des nouvelles données peut prendre du temps.</p></article>
- <details id="sourceDetails" class="card"><summary>Détail des sources et campagnes</summary><div id="sources"></div></details>
-</section>
-<section id="reservations" role="tabpanel" aria-labelledby="tab-reservations" hidden><article class="card"><h2>Réservations de la période</h2><p id="reservationCounts"></p><p>Les réservations hors ligne sont séparées des paiements Stripe. Les montants ci-dessous sont ceux des récapitulatifs, pas un total comptable.</p><div id="orders"></div></article></section>
-<section id="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
- <article class="card"><h2>Mon accès</h2><p>Cette page sert à gérer ton compte, pas à lire les statistiques. Un seul rôle admin donne accès à l’ensemble du tableau.</p><form id="passwordForm" class="password-form" method="post" action="/api/admin/auth"><label for="currentPassword">Mot de passe actuel<input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required></label><label for="newPassword">Nouveau mot de passe — 14 caractères minimum<input id="newPassword" name="newPassword" type="password" minlength="14" maxlength="128" autocomplete="new-password" required></label><button type="submit">Enregistrer et me reconnecter</button></form><p id="passwordStatus" role="status"></p></article>
- <details class="card"><summary>Outils externes et réglages avancés (facultatif)</summary><div id="integrations"></div></details>
- <details class="card"><summary>Confidentialité et limites</summary><p>Les comportements sont mesurés après consentement, sans coordonnées ni textes saisis. Conservation : 30 jours. Les paiements viennent de Stripe. La demande de devis prépare encore un courriel manuel; elle ne prouve pas qu’une soumission a été reçue.</p><a href="/confidentialite/" target="_blank" rel="noopener noreferrer">Lire la notice de confidentialité</a></details>
-</section>
-</section></main><script type="module" src="/admin/admin.js"></script></body></html>
+<div class="login-screen" id="loginScreen">
+ <section id="login" class="login" aria-labelledby="loginTitle">
+  <div class="login-brand"><img src="/assets/images/px-crop-sm.png" alt="Pixanova" width="130" height="21"></div>
+  <h1 id="loginTitle">Administration Events</h1>
+  <p class="muted">Réservations, paiements et visiteurs, au même endroit.</p>
+  <form id="loginForm" method="post" action="/api/admin/auth">
+   <label for="email">Courriel<input id="email" name="email" type="email" autocomplete="username" required></label>
+   <label for="password">Mot de passe<input id="password" name="password" type="password" autocomplete="current-password" required></label>
+   <button type="submit" class="btn primary block">Se connecter</button>
+  </form>
+  <p id="loginStatus" class="form-status" role="status" aria-live="polite"></p>
+ </section>
+</div>
+
+<div class="app" id="dashboard" hidden>
+ <aside class="sidebar" aria-label="Navigation">
+  <a class="brand" href="/" title="Voir le site"><img src="/assets/images/px-crop-sm.png" alt="Pixanova" width="140" height="22"><span>Events</span></a>
+  <nav class="nav" role="tablist" aria-label="Sections du tableau de bord">
+   <button id="tab-overview" role="tab" aria-controls="overview" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/></svg><span>Vue d’ensemble</span></button>
+   <button id="tab-reservations" role="tab" aria-controls="reservations" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14zM7 11h5v5H7z"/></svg><span>Réservations</span></button>
+   <button id="tab-journey" role="tab" aria-controls="journey" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg><span>Parcours d’achat</span></button>
+   <button id="tab-marketing" role="tab" aria-controls="marketing" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16v2H4zM6 10h3v7H6zm5-5h3v12h-3zm5 8h3v4h-3z"/></svg><span>Acquisition</span></button>
+   <button id="tab-settings" role="tab" aria-controls="settings" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4 0-8 2-8 5v2h16v-2c0-3-4-5-8-5z"/></svg><span>Mon compte</span></button>
+  </nav>
+  <div class="sidebar-foot"><span class="env" id="environment"></span><p id="account"></p><button id="logout" class="btn ghost-dark" hidden>Se déconnecter</button></div>
+ </aside>
+
+ <main class="content">
+  <header class="page-head">
+   <div><h1 id="pageTitle">Vue d’ensemble</h1><p id="headline" class="headline"></p></div>
+   <div class="head-actions"><span id="updated" class="updated"></span><button id="refresh" class="btn secondary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg>Actualiser</button></div>
+  </header>
+  <div class="toolbar" id="toolbar">
+   <div class="segmented" role="radiogroup" aria-label="Période">
+    <button type="button" role="radio" data-days="1" aria-checked="false">24 h</button>
+    <button type="button" role="radio" data-days="7" aria-checked="false">7 jours</button>
+    <button type="button" role="radio" data-days="30" aria-checked="true">30 jours</button>
+   </div>
+   <label class="select-label" for="event"><span>Page</span><select id="event"><option value="">Toutes les pages</option></select></label>
+  </div>
+  <div id="reportStatus" class="alert" role="status" aria-live="polite" hidden></div>
+
+  <section id="overview" role="tabpanel" aria-labelledby="tab-overview">
+   <div id="metrics" class="kpis"></div>
+   <div class="grid">
+    <article class="card span-8"><div class="card-head"><div><h2>Stock d’écrans</h2><p>Situation actuelle par événement, toutes dates confondues.</p></div></div><div id="stock"></div><div class="stock-sub"><h3>Sessions de paiement Stripe sur la période</h3><div id="stockPayments"></div></div></article>
+    <article class="card span-4"><div class="card-head"><div><h2>Dernières réservations</h2><p>Les 5 plus récentes de la période.</p></div><button class="link-btn" data-goto="tab-reservations">Tout voir</button></div><div id="recent"></div></article>
+   </div>
+   <div class="grid">
+    <article class="card span-8"><div class="card-head"><div><h2>Visites par jour</h2><p>Pages vues des visiteurs ayant accepté les statistiques.</p></div></div><div id="trend"></div></article>
+    <article class="card span-4"><div class="card-head"><div><h2>Du panier au paiement</h2><p>Visiteurs suivis, sur les pages avec paiement.</p></div><button class="link-btn" data-goto="tab-journey">Détail</button></div><div id="miniFunnel"></div></article>
+   </div>
+   <details class="card notes"><summary>Comment lire ces chiffres ?</summary><ul id="notes"></ul></details>
+  </section>
+
+  <section id="reservations" role="tabpanel" aria-labelledby="tab-reservations" hidden>
+   <article class="card">
+    <div class="card-head"><div><h2>Réservations de la période</h2><p id="reservationCounts"></p></div></div>
+    <div class="chips" id="stateFilters" role="group" aria-label="Filtrer par statut"></div>
+    <div id="orders"></div>
+   </article>
+   <article class="card legend-card"><h2>Que veulent dire les statuts ?</h2><dl id="stateLegend" class="state-legend"></dl></article>
+  </section>
+
+  <section id="journey" role="tabpanel" aria-labelledby="tab-journey" hidden>
+   <div class="grid">
+    <article id="rentalJourney" class="card span-6"><div class="card-head"><div><h2>Du panier au paiement</h2><p>Étapes atteintes par les visiteurs suivis. Ce ne sont pas des commandes payées.</p></div></div><div id="rentalFunnel"></div></article>
+    <article class="card span-6"><div class="card-head"><div><h2>Sessions de paiement Stripe</h2><p>Toutes les sessions créées, suivies ou non.</p></div></div><div id="paymentChart"></div><details class="inline-details"><summary>Voir le détail</summary><div id="payments"></div></details></article>
+   </div>
+   <div class="grid">
+    <article class="card span-6"><div class="card-head"><div><h2>Écrans choisis</h2><p>Dans les derniers paniers suivis.</p></div></div><div id="packChart"></div></article>
+    <article class="card span-6"><div class="card-head"><div><h2>Option de création</h2><p>Dernier choix observé dans ces paniers.</p></div></div><div id="designChart"></div></article>
+   </div>
+   <article id="quoteJourney" class="card"><div class="card-head"><div><h2>De la visite à la demande de devis</h2><p>Un courriel préparé n’est pas forcément envoyé.</p></div></div><div id="quoteFunnel"></div></article>
+   <article class="card"><div class="card-head"><div><h2>Paniers suivis</h2><p>Dernier état de chaque visiteur. Fermer un panier n’annule rien.</p></div></div><div id="carts"></div><details class="inline-details"><summary>Toutes les actions mesurées</summary><div id="funnelDetails"></div></details></article>
+  </section>
+
+  <section id="marketing" role="tabpanel" aria-labelledby="tab-marketing" hidden>
+   <div class="grid">
+    <article class="card span-6"><div class="card-head"><div><h2>Sources de trafic</h2><p>D’où viennent les pages vues suivies.</p></div></div><div id="sourceChart"></div></article>
+    <article class="card span-6"><div class="card-head"><div><h2>Pages consultées</h2><p>Pages vues par page du site.</p></div></div><div id="pagesChart"></div><details class="inline-details"><summary>Chiffres par page</summary><div id="pages"></div></details></article>
+   </div>
+   <div class="grid">
+    <article class="card span-6"><div class="card-head"><div><h2>Jusqu’où lit-on la page ?</h2><p>Visiteurs ayant vu chaque section.</p></div></div><div id="reachChart"></div></article>
+    <article class="card span-6"><div class="card-head"><div><h2>Clics sur les boutons</h2><p>Boutons de réservation et de devis, par section.</p></div></div><div id="clickChart"></div><p id="interactionNote" class="caption"></p></article>
+   </div>
+   <article id="clarityCard" class="card" hidden><div class="card-head"><div><h2>Voir les clics sur la page (Clarity)</h2><p>Cartes de chaleur et relectures de navigation des visiteurs ayant accepté. Ne compte pas les paiements.</p></div></div><div id="clarityActions" class="tool-actions"></div></article>
+   <details class="card"><summary>Détail des sources et campagnes</summary><div id="sources"></div></details>
+  </section>
+
+  <section id="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+   <article class="card narrow"><h2>Mot de passe</h2><p class="muted">Un seul rôle admin donne accès à l’ensemble du tableau.</p>
+    <form id="passwordForm" class="password-form" method="post" action="/api/admin/auth"><label for="currentPassword">Mot de passe actuel<input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required></label><label for="newPassword">Nouveau mot de passe (14 caractères minimum)<input id="newPassword" name="newPassword" type="password" minlength="14" maxlength="128" autocomplete="new-password" required></label><button type="submit" class="btn primary">Enregistrer et me reconnecter</button></form><p id="passwordStatus" class="form-status" role="status"></p></article>
+   <details class="card narrow"><summary>Outils externes</summary><div id="integrations"></div></details>
+   <details class="card narrow"><summary>Confidentialité et limites</summary><p class="muted">Les comportements sont mesurés après consentement, sans coordonnées ni textes saisis. Conservation : 30 jours. Les paiements viennent de Stripe. La demande de devis prépare un courriel manuel; elle ne prouve pas qu’une soumission a été reçue.</p><a href="/confidentialite/" target="_blank" rel="noopener noreferrer">Lire la notice de confidentialité</a></details>
+  </section>
+ </main>
+</div>
+<div id="tooltip" class="tooltip" role="presentation" hidden></div>
+<script type="module" src="/admin/admin.js"></script></body></html>

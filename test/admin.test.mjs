@@ -77,3 +77,10 @@ test('encaissements Stripe : montants capturés, remboursements partiels, isolat
  const unknown=stripeSummary([{...session,payment_intent:null}],{environment:'live'});assert.equal(unknown.unverifiedPayments,1);assert.equal(unknown.netCents,null);
  const full=stripeSummary([{...session,payment_intent:{latest_charge:{...session.payment_intent.latest_charge,amount_refunded:10000}}}],{environment:'live'});assert.equal(full.netCents,0);
 });
+test('stock admin : écrans actifs par événement, hors ligne compris, sans donnée client',async()=>{
+ const {stockSummary}=await import('../server/lib/admin-metrics.mjs');
+ const data=stockSummary([{event_id:'e1',screens:2,state:'paid'},{event_id:'e1',screens:1,state:'held',source:'offline'},{event_id:'e1',screens:3,state:'released'},{event_id:'e1',screens:1,state:'held'}],20,[{id:'e1'}]);
+ assert.deepEqual(data.byEvent[0],{eventId:'e1',capacity:20,paid:2,held:1,pending:0,review:0,offline:1,available:16});
+ const r=reservationSummary([{id:'x',event_id:'e1',screens:1,state:'released',release_reason:'session_expired',stripe_session_id:'cs_live_abc',notification_state:'sent',updated_at:'2026-12-15T19:45:00Z',order_snapshot:{}}]);
+ assert.equal(r.reservations[0].stripeSessionId,'cs_live_abc');assert.equal(r.reservations[0].notificationState,'sent');
+});
