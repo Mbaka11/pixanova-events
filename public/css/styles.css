@@ -1015,6 +1015,12 @@ body.stk .demo{bottom:104px}
 .consent .btn{flex:1;font-size:14px;padding:10px 12px}
 body.stk .consent{bottom:104px}
 @media (min-width:901px){body.stk .consent{bottom:76px}}
+/* Choix obligatoire au premier passage : fenêtre centrée, page derrière bloquée. */
+.consent-veil{position:fixed;inset:0;z-index:2147483646;background:rgba(8,10,20,.72);backdrop-filter:blur(3px)}
+body .consent.consent-modal{z-index:2147483647;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));padding:22px 22px 18px;font-size:15px;border-radius:16px}
+body .consent.consent-modal b{font-size:18px}
+body .consent.consent-modal .btn{font-size:15px;padding:12px 14px}
+html.consent-lock,html.consent-lock body{overflow:hidden}
 body.nohome #banner{display:none}
 
 /* ---- Fiches d'offres : mêmes proportions, 3e fiche à quantité variable ---- */

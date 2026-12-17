@@ -51,6 +51,7 @@ export function createAnalytics({eventId,language,settings}){
  function choose(value){
   choice=value;try{localStorage.setItem(key,JSON.stringify({answer:value,scope}))}catch{}
   const box=document.getElementById('consent');if(box)box.hidden=true;
+  unblock();
   if(value==='yes')start();else{
    try{sessionStorage.removeItem(sessionKey)}catch{}
    if(providerLoaded&&(clarityId||ga4Id)){
@@ -71,7 +72,24 @@ export function createAnalytics({eventId,language,settings}){
   const control=document.createElement('button');control.type='button';control.className='analytics-settings';control.textContent=en?'Analytics preferences':'Préférences statistiques';control.onclick=()=>{box.hidden=false;yes.focus()};
   (document.querySelector('footer .wrap')||document.body).append(control);
   try{const stored=JSON.parse(localStorage.getItem(key)||'null');if(stored?.scope===scope&&['yes','no'].includes(stored.answer))choice=stored.answer}catch{}
-  if(choice==='yes')start();else if(choice===null)box.hidden=false;
+  if(choice==='yes')start();else if(choice===null){box.hidden=false;block(box,yes)}
+ }
+ // Premier passage : choix obligatoire (Accepter ou Refuser) avant d’utiliser la page.
+ let veil,frozen=[];
+ function block(box,focus){
+  if(veil)return;
+  veil=document.createElement('div');veil.className='consent-veil';veil.setAttribute('aria-hidden','true');
+  document.body.append(veil);box.classList.add('consent-modal');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+  frozen=[...document.body.children].filter(node=>node!==box&&node!==veil&&!node.inert);
+  frozen.forEach(node=>{node.inert=true});
+  document.documentElement.classList.add('consent-lock');
+  try{focus.focus({preventScroll:true})}catch{}
+ }
+ function unblock(){
+  if(!veil)return;
+  frozen.forEach(node=>{node.inert=false});frozen=[];veil.remove();veil=null;
+  document.documentElement.classList.remove('consent-lock');
+  const box=document.getElementById('consent');if(box){box.classList.remove('consent-modal');box.setAttribute('role','region');box.removeAttribute('aria-modal')}
  }
  instance={track};
  if(settings.enabled===true&&!blocked())fetch('/api/analytics',{cache:'no-store',credentials:'omit'}).then(r=>r.ok?r.json():{enabled:false}).then(data=>{if(data.enabled===true){enabled=true;setup()}}).catch(()=>{});
